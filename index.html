@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HLTimer - 魔術方塊計時器</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    
+    <div class="brand">
+      <h1>HLTimer</h1>
+      <span>Speedcube Timer · WCA Inspection</span>
+    </div>
+    <div class="controls">
+      <button id="inspectionToggleBtn" class="active-toggle" title="切換 15 秒 WCA 觀察倒數">WCA 觀察：開</button>
+      <button id="alertModeBtn" class="active-toggle" title="切換 8s / 12s 提示音與語音播報模式">提示：音效＋語音</button>
+      <select id="eventSelect" title="選擇項目">
+        <option value="333">3x3x3</option>
+        <option value="222">2x2x2</option>
+        <option value="444">4x4x4</option>
+        <option value="555">5x5x5</option>
+        <option value="666">6x6x6</option>
+        <option value="777">7x7x7</option>
+        <option value="megaminx">Megaminx</option>
+        <option value="sq1">Square-1</option>
+        <option value="fto">FTO</option>
+        <option value="pyram">Pyraminx</option>
+        <option value="skewb">Skewb</option>
+      </select>
+      <button id="newScrambleBtn">換打亂</button>
+      <button id="exportBtn">匯出成績</button>
+      <button id="clearBtn" class="danger">清空本項</button>
+    </div>
+    
+  </header>
+
+  <aside>
+    <div class="stats-box">
+      <div class="stat-item">
+        <span class="stat-label">成績數 (Solves)</span>
+        <span class="stat-val" id="statCount">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">最佳單次 (Best)</span>
+        <span class="stat-val" id="statBest">-</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Ao5</span>
+        <span class="stat-val" id="statAo5">-</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Ao12</span>
+        <span class="stat-val" id="statAo12">-</span>
+      </div>
+    </div>
+    <div class="times-header">
+      <span>歷史成績（點擊查看詳情）</span>
+      <span id="meanLabel">Mean: -</span>
+    </div>
+    <div class="times-list" id="timesList"></div>
+  </aside>
+
+  <main id="timerArea">
+    <div class="scramble-box">
+      <div class="scramble-top">
+        <span id="scrambleEventLabel">項目：3x3x3</span>
+        <span id="scrambleTip">WCA 觀察開啟：按住空白鍵後放開開始觀察（8s / 12s 提示）</span>
+      </div>
+      <div class="scramble-text" id="scrambleText">載入中...</div>
+    </div>
+
+    <div class="center-stage">
+      <div class="inspection-badge" id="inspectionBadge"></div>
+      <div class="timer-display" id="timerDisplay">0.00</div>
+    </div>
+
+    <div class="bottom-panel">
+      <div class="cube-net-card" id="cubeNetCard">
+        <div class="cube-net-stage" id="cubeNetStage"></div>
+        <div class="cube-net-caption" id="cubeNetCaption">2D 展開圖預覽</div>
+      </div>
+
+      <div class="hint">
+        <kbd>Space</kbd> 放開進入 15s 觀察 → 觀察中按住轉綠放開計時 · 計時中按任意鍵停止 · 8s 橘色 / 12s 紅色 / 15s+2 / 17s+DNF
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3 id="modalTitle">成績詳情</h3>
+      <p>時間：<strong id="modalTime"></strong></p>
+      <p>項目：<strong id="modalEvent"></strong></p>
+      <p>打亂：<strong id="modalScramble" style="font-family: monospace; white-space: pre-line;"></strong></p>
+      <div class="modal-footer">
+        <button id="modalPenaltyBtn">+2 / 取消 +2</button>
+        <button id="modalDnfBtn">DNF / 取消 DNF</button>
+        <button id="modalDeleteBtn" class="danger">刪除此筆</button>
+        <button id="modalCloseBtn">關閉</button>
+      </div>
+    </div>
+  </div>
+  
+
+  <script src="script.js"></script>
+</body>
+</html>
