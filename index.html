@@ -2,20 +2,25 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover" />
   <title>HLTimer - 魔術方塊計時器</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header>
-    
     <div class="brand">
       <h1>HLTimer</h1>
-      <span>Speedcube Timer · WCA Inspection</span>
+      <span>HLTimer!</span>
     </div>
     <div class="controls">
       <button id="inspectionToggleBtn" class="active-toggle" title="切換 15 秒 WCA 觀察倒數">WCA 觀察：開</button>
       <button id="alertModeBtn" class="active-toggle" title="切換 8s / 12s 提示音與語音播報模式">提示：音效＋語音</button>
+      <select id="inputModeSelect" title="輸入方式">
+        <option value="timer">輸入：HL計時器</option>
+        <option value="gan">輸入：GAN 藍牙計時器</option>
+        <option value="stackmat">輸入：Stackmat史塔克</option>
+        <option value="voice">輸入：語音</option>
+      </select>
       <select id="eventSelect" title="選擇項目">
         <option value="333">3x3x3</option>
         <option value="222">2x2x2</option>
@@ -33,7 +38,6 @@
       <button id="exportBtn">匯出成績</button>
       <button id="clearBtn" class="danger">清空本項</button>
     </div>
-    
   </header>
 
   <aside>
@@ -66,7 +70,7 @@
     <div class="scramble-box">
       <div class="scramble-top">
         <span id="scrambleEventLabel">項目：3x3x3</span>
-        <span id="scrambleTip">WCA 觀察開啟：按住空白鍵後放開開始觀察（8s / 12s 提示）</span>
+        <span id="scrambleTip">WCA 觀察開啟</span>
       </div>
       <div class="scramble-text" id="scrambleText">載入中...</div>
     </div>
@@ -83,8 +87,7 @@
       </div>
 
       <div class="hint">
-        <kbd>Space</kbd> 放開進入 15s 觀察 → 觀察中按住轉綠放開計時 · 計時中按任意鍵停止 · 8s 橘色 / 12s 紅色 / 15s+2 / 17s+DNF
-      </div>
+              </div>
     </div>
   </main>
 
@@ -102,7 +105,12 @@
       </div>
     </div>
   </div>
-  
+
+  <!-- 語音輸入視覺提示 -->
+  <div class="voice-hud" id="voiceHud">
+    <div class="voice-hud-dot"></div>
+    <div class="voice-hud-text" id="voiceHudText">語音輸入中…</div>
+  </div>
 
   <script src="script.js"></script>
 </body>
