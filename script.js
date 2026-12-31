@@ -531,25 +531,27 @@ function renderMegaminxNet() {
   cubeNetStage.innerHTML = `<svg class="net-svg" width="456" height="232" viewBox="0 0 456 232">${svgBody}</svg>`;
 }
 
-// === Square-1 ===
+// === Square-1（修正標準 WCA 配色與 U/D 視角方向） ===
 const SQ1_PIECES = {
-  UF: { size: 1, face: "W", sides: ["G"] },
+  UF:  { size: 1, face: "W", sides: ["G"] },
   UFR: { size: 2, face: "W", sides: ["G", "R"] },
-  UR: { size: 1, face: "W", sides: ["R"] },
+  UR:  { size: 1, face: "W", sides: ["R"] },
   UBR: { size: 2, face: "W", sides: ["R", "B"] },
-  UB: { size: 1, face: "W", sides: ["B"] },
+  UB:  { size: 1, face: "W", sides: ["B"] },
   UBL: { size: 2, face: "W", sides: ["B", "O"] },
-  UL: { size: 1, face: "W", sides: ["O"] },
+  UL:  { size: 1, face: "W", sides: ["O"] },
   UFL: { size: 2, face: "W", sides: ["O", "G"] },
-  DF: { size: 1, face: "Y", sides: ["G"] },
+
+  DF:  { size: 1, face: "Y", sides: ["G"] },
   DFR: { size: 2, face: "Y", sides: ["G", "R"] },
-  DR: { size: 1, face: "Y", sides: ["R"] },
+  DR:  { size: 1, face: "Y", sides: ["R"] },
   DBR: { size: 2, face: "Y", sides: ["R", "B"] },
-  DB: { size: 1, face: "Y", sides: ["B"] },
+  DB:  { size: 1, face: "Y", sides: ["B"] },
   DBL: { size: 2, face: "Y", sides: ["B", "O"] },
-  DL: { size: 1, face: "Y", sides: ["O"] },
+  DL:  { size: 1, face: "Y", sides: ["O"] },
   DFL: { size: 2, face: "Y", sides: ["O", "G"] }
 };
+
 function createSolvedSq1() {
   return {
     U: [
@@ -563,9 +565,11 @@ function createSolvedSq1() {
     eq: 0
   };
 }
+
 function canSliceSq1(U, D) {
   return U[0][1] === 0 && U[6][1] === 0 && D[0][1] === 0 && D[6][1] === 0;
 }
+
 function rotateSq1(U, D, u, d) {
   const nU = new Array(12);
   const nD = new Array(12);
@@ -575,6 +579,7 @@ function rotateSq1(U, D, u, d) {
   }
   return { U: nU, D: nD };
 }
+
 function sliceSq1(state) {
   if (!canSliceSq1(state.U, state.D)) return state;
   const flipSlot = ([pid, part]) =>
@@ -591,6 +596,7 @@ function sliceSq1(state) {
   }
   return { U: nU, D: nD, eq: 1 - state.eq };
 }
+
 function generateSq1Scramble() {
   let state = createSolvedSq1();
   const slashCount = 12;
@@ -618,6 +624,7 @@ function generateSq1Scramble() {
   }
   return parts.join(" ");
 }
+
 function applySq1Scramble(scrambleStr) {
   let state = createSolvedSq1();
   const tokens = scrambleStr.match(/\(\s*-?\d+\s*,\s*-?\d+\s*\)|\//g) || [];
@@ -633,47 +640,47 @@ function applySq1Scramble(scrambleStr) {
   }
   return state;
 }
+
 function renderSq1LayerSVG(layer, cx, cy, R, band, isBottom) {
   const cos15 = Math.cos(Math.PI / 12);
   const rSeam = R / cos15;
   const rTip = R * Math.SQRT2;
   const rSeamOut = (R + band) / cos15;
   const rTipOut = (R + band) * Math.SQRT2;
-  const pt = (angleDeg, rad) => {
-    const a = (angleDeg * Math.PI) / 180;
-    const x = cx + rad * Math.sin(a);
-    const y = cy + (isBottom ? -rad * Math.cos(a) : rad * Math.cos(a));
-    return [x, y];
+
+  const pt = (slotIdx, rad) => {
+    const baseDeg = isBottom ? 15 - slotIdx * 30 : 195 - slotIdx * 30;
+    const a = (baseDeg * Math.PI) / 180;
+    return [cx + rad * Math.sin(a), cy - rad * Math.cos(a)];
   };
+
   let startIdx = 0;
   while (startIdx < 12 && layer[startIdx][1] !== 0) startIdx++;
+
   let svg = "";
   let offset = 0;
   while (offset < 12) {
     const idx = (startIdx + offset) % 12;
     const [pid] = layer[idx];
     const piece = SQ1_PIECES[pid];
-    const startDeg = idx * 30;
     const faceFill = COLOR_HEX[piece.face];
+
     if (piece.size === 1) {
-      const endDeg = startDeg + 30;
-      const p0 = pt(startDeg, rSeam);
-      const p1 = pt(endDeg, rSeam);
-      const p0o = pt(startDeg, rSeamOut);
-      const p1o = pt(endDeg, rSeamOut);
+      const p0 = pt(idx, rSeam);
+      const p1 = pt(idx + 1, rSeam);
+      const p0o = pt(idx, rSeamOut);
+      const p1o = pt(idx + 1, rSeamOut);
       const sFill = COLOR_HEX[piece.sides[0]];
       svg += `<polygon points="${fmtPts([p0, p0o, p1o, p1])}" fill="${sFill}" stroke="#090b0e" stroke-width="1.3" stroke-linejoin="round" />`;
       svg += `<polygon points="${fmtPts([[cx, cy], p0, p1])}" fill="${faceFill}" stroke="#090b0e" stroke-width="1.4" stroke-linejoin="round" />`;
       offset += 1;
     } else {
-      const midDeg = startDeg + 30;
-      const endDeg = startDeg + 60;
-      const p0 = pt(startDeg, rSeam);
-      const pm = pt(midDeg, rTip);
-      const p1 = pt(endDeg, rSeam);
-      const p0o = pt(startDeg, rSeamOut);
-      const pmo = pt(midDeg, rTipOut);
-      const p1o = pt(endDeg, rSeamOut);
+      const p0 = pt(idx, rSeam);
+      const pm = pt(idx + 1, rTip);
+      const p1 = pt(idx + 2, rSeam);
+      const p0o = pt(idx, rSeamOut);
+      const pmo = pt(idx + 1, rTipOut);
+      const p1o = pt(idx + 2, rSeamOut);
       const s0Fill = COLOR_HEX[piece.sides[0]];
       const s1Fill = COLOR_HEX[piece.sides[1]];
       svg += `<polygon points="${fmtPts([p0, p0o, pmo, pm])}" fill="${s0Fill}" stroke="#090b0e" stroke-width="1.3" stroke-linejoin="round" />`;
@@ -682,9 +689,13 @@ function renderSq1LayerSVG(layer, cx, cy, R, band, isBottom) {
       offset += 2;
     }
   }
-  svg += `<line x1="${cx}" y1="${(cy - rTipOut - 5).toFixed(1)}" x2="${cx}" y2="${(cy + rTipOut + 5).toFixed(1)}" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.85" />`;
+
+  const slashTop = pt(isBottom ? 0 : 6, rTipOut + 6);
+  const slashBot = pt(isBottom ? 6 : 0, rTipOut + 6);
+  svg += `<line x1="${slashTop[0].toFixed(1)}" y1="${slashTop[1].toFixed(1)}" x2="${slashBot[0].toFixed(1)}" y2="${slashBot[1].toFixed(1)}" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.9" />`;
   return svg;
 }
+
 function renderSq1Net() {
   const state = applySq1Scramble(currentScramble);
   const R = 46;
@@ -694,10 +705,12 @@ function renderSq1Net() {
   const cy = 104;
   const eqX = 186;
   const eqY = cy - 9;
+
   const eqRightPoly =
     state.eq === 0
       ? `<rect x="${eqX + 14}" y="${eqY}" width="22" height="18" fill="${COLOR_HEX.G}" stroke="#090b0e" stroke-width="1.5" rx="2" />`
       : `<polygon points="${eqX + 14},${eqY} ${eqX + 36},${eqY + 4} ${eqX + 30},${eqY + 18} ${eqX + 14},${eqY + 18}" fill="${COLOR_HEX.B}" stroke="#090b0e" stroke-width="1.5" stroke-linejoin="round" />`;
+
   cubeNetCaption.textContent = `Square-1 展開圖（U 上白 / D 下黃 / F 前綠 / R 右紅 / B 後藍 / L 左橘 · 中層：${state.eq === 0 ? "方" : "翻"}）`;
   cubeNetStage.innerHTML = `
     <svg class="net-svg" width="408" height="206" viewBox="0 0 408 206">
@@ -715,7 +728,7 @@ function renderSq1Net() {
   `;
 }
 
-// === FTO ===
+// === FTO（標準 TwistySim / csTimer 對稱八面體展開圖） ===
 let ftoEngine = null;
 function getFtoEngine() {
   if (ftoEngine) return ftoEngine;
@@ -724,14 +737,14 @@ function getFtoEngine() {
   const cosO = 1 / 3;
   const deg = (d) => (d * Math.PI) / 180;
   const normals = {
-    U: [0, 0, 1],
-    D: [0, 0, -1],
-    F: vNorm([sinO * Math.cos(deg(-90)), sinO * Math.sin(deg(-90)), cosO]),
-    BR: vNorm([sinO * Math.cos(deg(30)), sinO * Math.sin(deg(30)), cosO]),
-    BL: vNorm([sinO * Math.cos(deg(150)), sinO * Math.sin(deg(150)), cosO]),
-    B: vNorm([sinO * Math.cos(deg(90)), sinO * Math.sin(deg(90)), -cosO]),
-    L: vNorm([sinO * Math.cos(deg(-150)), sinO * Math.sin(deg(-150)), -cosO]),
-    R: vNorm([sinO * Math.cos(deg(-30)), sinO * Math.sin(deg(-30)), -cosO])
+    U:  [0, 0, 1],
+    D:  [0, 0, -1],
+    F:  vNorm([sinO * Math.cos(deg(-90)),  sinO * Math.sin(deg(-90)),  cosO]),
+    BR: vNorm([sinO * Math.cos(deg(30)),   sinO * Math.sin(deg(30)),   cosO]),
+    BL: vNorm([sinO * Math.cos(deg(150)),  sinO * Math.sin(deg(150)),  cosO]),
+    B:  vNorm([sinO * Math.cos(deg(90)),   sinO * Math.sin(deg(90)),  -cosO]),
+    L:  vNorm([sinO * Math.cos(deg(-150)), sinO * Math.sin(deg(-150)), -cosO]),
+    R:  vNorm([sinO * Math.cos(deg(-30)),  sinO * Math.sin(deg(-30)),  -cosO])
   };
   const octVerts = [];
   for (const f of faces) {
@@ -817,6 +830,7 @@ function getFtoEngine() {
   ftoEngine = { faces, normals, faceVerts, subTriBary, stickers, perms };
   return ftoEngine;
 }
+
 function renderFtoNet() {
   const eng = getFtoEngine();
   let state = eng.stickers.map((s) => s.face);
@@ -828,70 +842,70 @@ function renderFtoNet() {
     for (let i = 0; i < perm.length; i++) next[i] = state[perm[i]];
     state = next;
   }
-  const s = 82;
+
+  const s = 76;
   const h = (s * Math.sqrt(3)) / 2;
-  const ox = 24 - 0.5 * s;
-  const oy = 22;
+  const ox = 20;
+  const oy = 18;
   const gp = (gx, gy) => [ox + gx * s, oy + gy * h];
+
   const layout = {
-    BL: { vs: [gp(0.5, 0), gp(1.5, 0), gp(1.0, 1)], nbr: "U", e0: gp(1.5, 0), e1: gp(1.0, 1) },
-    BR: { vs: [gp(1.5, 0), gp(2.5, 0), gp(2.0, 1)], nbr: "U", e0: gp(1.5, 0), e1: gp(2.0, 1) },
-    U: { vs: [gp(1.0, 1), gp(2.0, 1), gp(1.5, 0)], nbr: "F", e0: gp(1.0, 1), e1: gp(2.0, 1) },
-    L: { vs: [gp(0.5, 2), gp(1.5, 2), gp(1.0, 1)], nbr: "F", e0: gp(1.0, 1), e1: gp(1.5, 2) },
-    F: { vs: [gp(1.0, 1), gp(2.0, 1), gp(1.5, 2)], nbr: "U", e0: gp(1.0, 1), e1: gp(2.0, 1) },
-    R: { vs: [gp(1.5, 2), gp(2.5, 2), gp(2.0, 1)], nbr: "F", e0: gp(2.0, 1), e1: gp(1.5, 2) },
-    D: { vs: [gp(2.0, 1), gp(3.0, 1), gp(2.5, 2)], nbr: "R", e0: gp(2.0, 1), e1: gp(2.5, 2) },
-    B: { vs: [gp(2.5, 2), gp(3.5, 2), gp(3.0, 1)], nbr: "D", e0: gp(3.0, 1), e1: gp(2.5, 2) }
+    U:  { vs: [gp(1.5, 0), gp(1.0, 1), gp(2.0, 1)], refFace: "F", eStart: gp(1.0, 1), eEnd: gp(2.0, 1) },
+    BL: { vs: [gp(0.5, 0), gp(1.0, 1), gp(1.5, 0)], refFace: "U", eStart: gp(1.5, 0), eEnd: gp(1.0, 1) },
+    BR: { vs: [gp(1.5, 0), gp(2.0, 1), gp(2.5, 0)], refFace: "U", eStart: gp(2.0, 1), eEnd: gp(1.5, 0) },
+    F:  { vs: [gp(1.0, 1), gp(1.5, 2), gp(2.0, 1)], refFace: "U", eStart: gp(2.0, 1), eEnd: gp(1.0, 1) },
+    L:  { vs: [gp(1.0, 1), gp(0.5, 2), gp(1.5, 2)], refFace: "F", eStart: gp(1.0, 1), eEnd: gp(1.5, 2) },
+    R:  { vs: [gp(2.0, 1), gp(1.5, 2), gp(2.5, 2)], refFace: "F", eStart: gp(1.5, 2), eEnd: gp(2.0, 1) },
+    D:  { vs: [gp(1.5, 2), gp(2.0, 3), gp(2.5, 2)], refFace: "R", eStart: gp(2.5, 2), eEnd: gp(1.5, 2) },
+    B:  { vs: [gp(2.5, 2), gp(2.0, 3), gp(3.0, 3)], refFace: "D", eStart: gp(2.0, 3), eEnd: gp(2.5, 2) }
   };
+
   let svgBody = "";
   eng.faces.forEach((f, fi) => {
-    const { vs, nbr, e0, e1 } = layout[f];
-    const c2 = [
-      (vs[0][0] + vs[1][0] + vs[2][0]) / 3,
-      (vs[0][1] + vs[1][1] + vs[2][1]) / 3
-    ];
-    const n = eng.normals[f];
-    const d3 = vNorm(vSub(eng.normals[nbr], vScale(n, vDot(eng.normals[nbr], n))));
-    const p3 = vCross(n, d3);
-    const mid = [(e0[0] + e1[0]) / 2, (e0[1] + e1[1]) / 2];
-    const uRaw = [mid[0] - c2[0], mid[1] - c2[1]];
-    const uLen = Math.hypot(uRaw[0], uRaw[1]) || 1;
-    const u2 = [uRaw[0] / uLen, uRaw[1] / uLen];
-    const p2 = [u2[1], -u2[0]];
-    const mappedV = eng.faceVerts[f].map((v3) => {
-      const vt = vNorm(vSub(v3, vScale(n, vDot(v3, n))));
-      const a = vDot(vt, d3);
-      const b = vDot(vt, p3);
-      const proj = [
-        c2[0] + (s / Math.sqrt(3)) * (u2[0] * a + p2[0] * b),
-        c2[1] + (s / Math.sqrt(3)) * (u2[1] * a + p2[1] * b)
-      ];
-      let best = vs[0];
-      let bestD = Infinity;
-      for (const tv of vs) {
-        const d = Math.hypot(tv[0] - proj[0], tv[1] - proj[1]);
-        if (d < bestD) {
-          bestD = d;
-          best = tv;
-        }
-      }
-      return best;
-    });
-    const [pv0, pv1, pv2] = mappedV;
+    const { vs, refFace, eStart, eEnd } = layout[f];
+    const fVerts = eng.faceVerts[f];
+    const rVerts = eng.faceVerts[refFace];
+    const shared = fVerts.filter((v) => rVerts.some((rv) => vDot(v, rv) > 0.99));
+    const idx0 = fVerts.indexOf(shared[0]);
+    const idx1 = fVerts.indexOf(shared[1]);
+    const isForward = (idx0 + 1) % 3 === idx1;
+    const vA3 = isForward ? shared[0] : shared[1];
+    const vB3 = isForward ? shared[1] : shared[0];
+
+    const vC2 = vs.find(
+      (p) =>
+        Math.hypot(p[0] - eStart[0], p[1] - eStart[1]) > 1 &&
+        Math.hypot(p[0] - eEnd[0], p[1] - eEnd[1]) > 1
+    );
+
+    const map3to2 = (v3) => {
+      if (vDot(v3, vA3) > 0.99) return eStart;
+      if (vDot(v3, vB3) > 0.99) return eEnd;
+      return vC2;
+    };
+
+    const [pv0, pv1, pv2] = fVerts.map(map3to2);
     const pt = (i, j) => [
       pv0[0] + (i / 3) * (pv1[0] - pv0[0]) + (j / 3) * (pv2[0] - pv0[0]),
       pv0[1] + (i / 3) * (pv1[1] - pv0[1]) + (j / 3) * (pv2[1] - pv0[1])
     ];
+
     for (let ti = 0; ti < 9; ti++) {
       const [a, b, c] = eng.subTriBary[ti];
       const fill = FTO_HEX[state[fi * 9 + ti]] || "#94a3b8";
       svgBody += `<polygon points="${fmtPts([pt(a[0], a[1]), pt(b[0], b[1]), pt(c[0], c[1])])}" fill="${fill}" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round" />`;
     }
-    svgBody += `<polygon points="${fmtPts(vs)}" fill="none" stroke="#090b0e" stroke-width="2.6" stroke-linejoin="round" />`;
+
+    const c2 = [
+      (vs[0][0] + vs[1][0] + vs[2][0]) / 3,
+      (vs[0][1] + vs[1][1] + vs[2][1]) / 3
+    ];
+    svgBody += `<polygon points="${fmtPts(vs)}" fill="none" stroke="#090b0e" stroke-width="2.5" stroke-linejoin="round" />`;
     svgBody += `<text x="${c2[0].toFixed(1)}" y="${(c2[1] + 4).toFixed(1)}" fill="#0f172a" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke" font-size="10.5" font-weight="800" text-anchor="middle" font-family="ui-monospace, monospace">${f}</text>`;
   });
-  cubeNetCaption.textContent = "FTO 展開圖（U 白 / F 綠 / R 紅 / L 紫 / D 黃 / B 藍 / BL 橘 / BR 灰）";
-  cubeNetStage.innerHTML = `<svg class="net-svg" width="294" height="186" viewBox="0 0 294 186">${svgBody}</svg>`;
+
+  cubeNetCaption.textContent = "FTO 展開圖（U 上白 / F 前綠 / R 右紅 / L 左紫 / D 下黃 / B 後藍 / BL 後左橘 / BR 後右灰）";
+  cubeNetStage.innerHTML = `<svg class="net-svg" width="276" height="232" viewBox="0 0 276 232">${svgBody}</svg>`;
 }
 
 // === Pyraminx ===
@@ -1216,7 +1230,7 @@ function formatAvgResult(val) {
   return formatTime(val);
 }
 
-// === 打亂產生器（原樣保留） ===
+// === 打亂產生器 ===
 function generateScramble(event) {
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
   if (event === "333" || event === "222") {
@@ -1512,7 +1526,7 @@ function recordAndResetDnf() {
 
 function beginHold() {
   ensureAudioContext();
-  if (inputMode !== "timer") return; // GAN / Stackmat / 語音模式時 Space 不觸發
+  if (inputMode !== "timer") return;
   if (modalBackdrop.classList.contains("open")) return;
   if (timerState === "running") {
     stopTimer();
@@ -1635,7 +1649,6 @@ function recordExternalSolve(baseMs, sourceLabel = "") {
   renderStatsAndList();
   refreshScramble();
 
-  // 更新大數字顯示
   clearAllTimerClasses();
   timerDisplay.textContent = formatTime(baseMs);
   setBadge(
@@ -1690,7 +1703,6 @@ function closeModal() {
 // 新增：輸入模式切換（GAN / Stackmat / 語音）
 // ============================================================
 async function disconnectAllExternalInputs() {
-  // GAN
   try {
     if (ganConnection) {
       if (ganConnection.disconnect) ganConnection.disconnect();
@@ -1701,7 +1713,6 @@ async function disconnectAllExternalInputs() {
   } catch (e) { console.warn("GAN 斷線錯誤:", e); }
   ganConnection = null;
 
-  // Stackmat
   try {
     if (stackmatProcessor) stackmatProcessor.disconnect();
     if (stackmatSource) stackmatSource.disconnect();
@@ -1713,7 +1724,6 @@ async function disconnectAllExternalInputs() {
   stackmatStream = null;
   stackmatAudioCtx = null;
 
-  // 語音
   try {
     if (voiceRecognition) {
       voiceRecognition.onend = null;
@@ -1725,7 +1735,6 @@ async function disconnectAllExternalInputs() {
   voiceHud.classList.remove("open");
 }
 
-// --- GAN 藍牙計時器 ---
 async function ensureGanModule() {
   if (ganModuleLoaded) return ganConnectFn;
   try {
@@ -1765,7 +1774,6 @@ async function connectGanTimer() {
     if (ganConnection && ganConnection.events$) {
       ganConnection.events$.subscribe((evt) => {
         if (!evt) return;
-        // gan-web-bluetooth 的計時器事件格式
         if (evt.type === "TIMER_STATE" || evt.type === "TIMER") {
           if (evt.state === "STOPPED" && evt.record && evt.record.timeMs != null) {
             recordExternalSolve(evt.record.timeMs, "GAN");
@@ -1782,12 +1790,6 @@ async function connectGanTimer() {
   }
 }
 
-// --- Stackmat 麥克風（簡化音訊活動偵測）---
-// ⚠️ 說明：這是實驗性實作。真正的 Stackmat 使用 1200 baud FSK 調變，
-// 需要專門的解碼套件（例如 stackmat-v2、stackmat-signal-processor）。
-// 此處僅以「麥克風音量」作為觸發：偵測到持續高音量 → 視為計時中，
-// 音量驟降超過閾值且持續 → 視為計時停止，並記錄這段時間。
-// 精準度低、雜訊環境下容易誤判，請謹慎使用。
 async function connectStackmat() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     alert("此瀏覽器不支援麥克風擷取。");
@@ -1818,11 +1820,9 @@ async function connectStackmat() {
       const rms = Math.sqrt(sum / input.length);
 
       if (rms > rmsThreshold) {
-        // 有音量
         activeFrames++;
         silenceFrames = 0;
         if (!active && activeFrames >= 3) {
-          // 連續 3 frame 有訊號 → 開始計時
           active = true;
           activeStart = performance.now();
           clearAllTimerClasses();
@@ -1831,11 +1831,9 @@ async function connectStackmat() {
           setBadge("Stackmat：計時中…");
         }
       } else {
-        // 靜音
         silenceFrames++;
         activeFrames = 0;
         if (active && silenceFrames >= 10) {
-          // 連續 10 frame 靜音 → 停止
           active = false;
           const elapsed = performance.now() - activeStart;
           if (elapsed > 200) {
@@ -1858,7 +1856,6 @@ async function connectStackmat() {
   }
 }
 
-// --- 語音輸入（Web Speech API）---
 function startVoiceInput() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
@@ -1911,7 +1908,6 @@ function startVoiceInput() {
     };
 
     voiceRecognition.onend = () => {
-      // continuous 模式若被系統停止，嘗試重啟
       if (voiceListening && voiceRecognition) {
         try { voiceRecognition.start(); } catch (e) {}
       } else {
@@ -1939,28 +1935,22 @@ function stopVoiceInput() {
   voiceHud.classList.remove("open");
 }
 
-// 解析語音文字 → 毫秒
-// 支援：「12.34」、「12 34」、「12秒34」、「十二秒三四」、「1分23秒45」等
 function parseVoiceTime(text) {
   if (!text) return null;
   let s = String(text).trim();
 
-  // 中文數字 → 阿拉伯數字
   const cnDigits = {
     "零": 0, "〇": 0, "一": 1, "二": 2, "兩": 2, "三": 3, "四": 4,
     "五": 5, "六": 6, "七": 7, "八": 8, "九": 9
   };
-  // 簡單處理：把「十」換成 10，「十一」→ 11，「二十」→ 20 等
   s = s.replace(/[零〇一二兩三四五六七八九]/g, (ch) => String(cnDigits[ch] ?? ch));
   s = s.replace(/十/g, "10");
 
-  // 移除常見字詞
   s = s.replace(/[點點秒分鐘分]/g, (ch) => {
     if (ch === "分" || ch === "鐘") return ":";
     return ch === "秒" ? " " : ".";
   });
 
-  // 支援 mm:ss.cc 格式
   if (s.includes(":")) {
     const parts = s.split(":");
     if (parts.length >= 2) {
@@ -1975,7 +1965,6 @@ function parseVoiceTime(text) {
     }
   }
 
-  // 支援「12.34」或「12 34」
   const numMatch = s.match(/(\d+)[^\d]*(\d+)/);
   if (numMatch) {
     const sec = parseInt(numMatch[1], 10);
@@ -1983,7 +1972,6 @@ function parseVoiceTime(text) {
     return sec * 1000 + centis * 10;
   }
 
-  // 只有一個數字：當作秒
   const single = s.match(/(\d+)/);
   if (single) {
     return parseInt(single[1], 10) * 1000;
@@ -1992,16 +1980,13 @@ function parseVoiceTime(text) {
   return null;
 }
 
-// --- UI 切換 ---
 inputModeSelect.addEventListener("change", async () => {
   const newMode = inputModeSelect.value;
   if (newMode === inputMode) return;
 
-  // 先斷開舊模式
   await disconnectAllExternalInputs();
   inputMode = newMode;
 
-  // 若為計時器模式，重置計時顯示
   if (newMode === "timer") {
     setBadge("計時器模式：Space / 觸控");
     scrambleTip.textContent = inspectionEnabled
